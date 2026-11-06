@@ -34,7 +34,7 @@
     <string name="calibration_needed">指南针需要校准</string>
     <string name="calibration_title">校准指南针</string>
     <string name="calibration_instruction">缓慢转动并翻转手表，让各个方向都朝向过四周。</string>
-    <string name="calibration_flip_hint">请翻转手表</string>
+    <string name="calibration_flip_hint">请继续转动</string>
     <string name="calibration_start">开始校准</string>
     <string name="calibration_recalibrate">重新校准</string>
     <string name="calibration_start_hint">点击下方开始</string>

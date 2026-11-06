@@ -34,7 +34,7 @@
     <string name="calibration_needed">Compass needs calibration</string>
     <string name="calibration_title">Calibrate compass</string>
     <string name="calibration_instruction">Turn and flip the watch slowly so it faces every direction.</string>
-    <string name="calibration_flip_hint">Flip the watch over</string>
+    <string name="calibration_flip_hint">Keep turning</string>
     <string name="calibration_start">Start calibration</string>
     <string name="calibration_recalibrate">Recalibrate</string>
     <string name="calibration_start_hint">Tap start to begin</string>

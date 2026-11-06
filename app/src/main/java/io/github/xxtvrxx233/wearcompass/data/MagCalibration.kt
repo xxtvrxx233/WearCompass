@@ -1,6 +1,7 @@
 package io.github.xxtvrxx233.wearcompass.data
 
 import android.content.Context
+import android.util.Log
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -9,7 +10,7 @@ data class MagCalibrationResult(
     val offsetY: Float,
     val offsetZ: Float,
     val strength: Float,
-    val octants: Int,
+    val coverage: Float,
 )
 
 class MagCalibrationStore(context: Context) {
@@ -74,42 +75,46 @@ class MagCalibrationSampler {
     private val xs = ArrayList<Float>(MAX_SAMPLES)
     private val ys = ArrayList<Float>(MAX_SAMPLES)
     private val zs = ArrayList<Float>(MAX_SAMPLES)
-    private val octants = IntArray(8)
     private val lastUnit = FloatArray(3)
     private var hasLastUnit = false
-    private var minStrength = Float.MAX_VALUE
-    private var maxStrength = 0f
 
     val count: Int
         get() = xs.size
 
-    val strengthSpread: Float
-        get() = if (maxStrength <= 0f) 0f else (maxStrength - minStrength) / maxStrength
+    private val spanX: Float
+        get() = (xs.maxOrNull() ?: 0f) - (xs.minOrNull() ?: 0f)
 
-    private val coveredOctants: Int
-        get() = octants.count { it >= MIN_PER_OCTANT }
+    private val spanY: Float
+        get() = (ys.maxOrNull() ?: 0f) - (ys.minOrNull() ?: 0f)
 
-    val needsFlip: Boolean
-        get() = count >= MIN_SAMPLES && octants.count { it > 0 } < MIN_OCTANTS
+    private val spanZ: Float
+        get() = (zs.maxOrNull() ?: 0f) - (zs.minOrNull() ?: 0f)
+
+    private val coverage: Float
+        get() {
+            if (count < 2) return 0f
+            val radius = (maxOf(spanX, spanY, spanZ) / 2f).coerceAtLeast(0f)
+            if (radius <= 0f) return 0f
+            return (minOf(spanX, spanY, spanZ) / (radius * MIN_SPAN_RATIO)).coerceIn(0f, 1f)
+        }
 
     val ready: Boolean
-        get() = count >= MIN_SAMPLES && coveredOctants >= MIN_OCTANTS
+        get() = count >= MIN_SAMPLES && coverage >= 1f
+
+    val needsFlip: Boolean
+        get() = count >= MIN_SAMPLES && coverage < 1f
 
     val progress: Float
         get() {
             val samplePart = (count.toFloat() / MIN_SAMPLES).coerceIn(0f, 1f)
-            val octantPart = (coveredOctants.toFloat() / MIN_OCTANTS).coerceIn(0f, 1f)
-            return (samplePart * 0.4f + octantPart * 0.6f).coerceIn(0f, 1f)
+            return (samplePart * 0.4f + coverage * 0.6f).coerceIn(0f, 1f)
         }
 
     fun reset() {
         xs.clear()
         ys.clear()
         zs.clear()
-        octants.fill(0)
         hasLastUnit = false
-        minStrength = Float.MAX_VALUE
-        maxStrength = 0f
     }
 
     fun add(x: Float, y: Float, z: Float) {
@@ -132,10 +137,6 @@ class MagCalibrationSampler {
         xs.add(x)
         ys.add(y)
         zs.add(z)
-        val index = (if (x >= 0f) 4 else 0) + (if (y >= 0f) 2 else 0) + (if (z >= 0f) 1 else 0)
-        octants[index]++
-        if (strength < minStrength) minStrength = strength
-        if (strength > maxStrength) maxStrength = strength
     }
 
     fun fit(): MagCalibrationResult? {
@@ -156,7 +157,10 @@ class MagCalibrationSampler {
             }
         }
 
-        val solution = solve(matrix, vector) ?: return null
+        val solution = solve(matrix, vector) ?: run {
+            Log.d(TAG, "fit rejected: singular matrix, n=$count")
+            return null
+        }
         val cx = solution[0].toFloat()
         val cy = solution[1].toFloat()
         val cz = solution[2].toFloat()
@@ -164,8 +168,14 @@ class MagCalibrationSampler {
         if (radiusSquared <= 0f) return null
         val radius = sqrt(radiusSquared)
 
-        if (!cx.isFinite() || !cy.isFinite() || !cz.isFinite() || !radius.isFinite()) return null
-        if (radius < MIN_PLAUSIBLE_STRENGTH || radius > MAX_PLAUSIBLE_STRENGTH) return null
+        if (!cx.isFinite() || !cy.isFinite() || !cz.isFinite() || !radius.isFinite()) {
+            Log.d(TAG, "fit rejected: non-finite solution")
+            return null
+        }
+        if (radius < MIN_PLAUSIBLE_STRENGTH || radius > MAX_PLAUSIBLE_STRENGTH) {
+            Log.d(TAG, "fit rejected: radius=%.1f centre=(%.1f,%.1f,%.1f)".format(radius, cx, cy, cz))
+            return null
+        }
 
         var residualSquared = 0.0
         for (i in 0 until count) {
@@ -176,15 +186,24 @@ class MagCalibrationSampler {
             residualSquared += distance.toDouble() * distance
         }
         val rms = sqrt(residualSquared / count)
-        if (rms > radius * MAX_RESIDUAL_RATIO) return null
+        if (rms > radius * MAX_RESIDUAL_RATIO) {
+            Log.d(TAG, "fit rejected: rms=%.2f limit=%.2f radius=%.1f".format(rms, radius * MAX_RESIDUAL_RATIO, radius))
+            return null
+        }
 
         val spanX = (xs.maxOrNull() ?: 0f) - (xs.minOrNull() ?: 0f)
         val spanY = (ys.maxOrNull() ?: 0f) - (ys.minOrNull() ?: 0f)
         val spanZ = (zs.maxOrNull() ?: 0f) - (zs.minOrNull() ?: 0f)
         val minimumSpan = radius * MIN_SPAN_RATIO
-        if (spanX < minimumSpan || spanY < minimumSpan || spanZ < minimumSpan) return null
+        if (spanX < minimumSpan || spanY < minimumSpan || spanZ < minimumSpan) {
+            Log.d(
+                TAG,
+                "fit rejected: span=(%.1f,%.1f,%.1f) need=%.1f".format(spanX, spanY, spanZ, minimumSpan),
+            )
+            return null
+        }
 
-        return MagCalibrationResult(cx, cy, cz, radius, coveredOctants)
+        return MagCalibrationResult(cx, cy, cz, radius, coverage.coerceIn(0f, 1f))
     }
 
     private fun solve(matrix: Array<DoubleArray>, vector: DoubleArray): DoubleArray? {
@@ -217,11 +236,10 @@ class MagCalibrationSampler {
 
     private companion object {
         const val MAX_SAMPLES = 600
+        const val TAG = "MagCalibration"
         const val MIN_SAMPLES = 150
-        const val MIN_OCTANTS = 6
-        const val MIN_PER_OCTANT = 8
         const val MIN_DIRECTION_DOT = 0.9994f
-        const val MAX_RESIDUAL_RATIO = 0.12f
+        const val MAX_RESIDUAL_RATIO = 0.18f
         const val MIN_SPAN_RATIO = 1.2f
         const val MIN_PLAUSIBLE_STRENGTH = 15f
         const val MAX_PLAUSIBLE_STRENGTH = 200f
