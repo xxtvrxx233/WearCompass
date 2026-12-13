@@ -13,13 +13,17 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var controller: CompassController
     private lateinit var themePreferences: ThemePreferences
+    private val isLicenseEntry: Boolean
+        get() = intent.action == ACTION_SHOW_LICENSE
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
         installSplashScreen()
         super.onCreate(savedInstanceState)
 
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (!isLicenseEntry) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
         themePreferences = ThemePreferences(applicationContext)
         controller = CompassController(
             context = applicationContext,
@@ -28,18 +32,22 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             CompassTheme(themePreferences) {
-                CompassApp(controller, themePreferences)
+                CompassApp(
+                    controller = controller,
+                    themePreferences = themePreferences,
+                    onCloseLicenses = if (isLicenseEntry) ::finish else null,
+                )
             }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        controller.start()
+        if (!isLicenseEntry) controller.start()
     }
 
     override fun onPause() {
-        controller.stop()
+        if (!isLicenseEntry) controller.stop()
         super.onPause()
     }
 
@@ -53,6 +61,7 @@ class MainActivity : ComponentActivity() {
         (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     private companion object {
+        const val ACTION_SHOW_LICENSE = "com.google.wear.ACTION_SHOW_LICENSE"
         const val EXTRA_DEMO_HEADING = "demo_heading"
         const val EXTRA_DEMO_SPIN = "demo_spin"
     }

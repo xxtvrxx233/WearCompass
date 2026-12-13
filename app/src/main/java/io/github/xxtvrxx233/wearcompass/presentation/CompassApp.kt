@@ -66,6 +66,7 @@ enum class OverlayRoute {
 fun CompassApp(
     controller: CompassController,
     themePreferences: ThemePreferences,
+    onCloseLicenses: (() -> Unit)? = null,
 ) {
     val pagerState = rememberPagerState(pageCount = { TAB_COUNT })
     val scope = rememberCoroutineScope()
@@ -77,7 +78,9 @@ fun CompassApp(
     val licenseDetailListState = rememberTransformingLazyColumnState()
     val baselineListState = rememberTransformingLazyColumnState()
 
-    var overlayRoute by rememberSaveable { mutableStateOf<OverlayRoute?>(null) }
+    var overlayRoute by rememberSaveable {
+        mutableStateOf(if (onCloseLicenses != null) OverlayRoute.Licenses else null)
+    }
     var themeSubPage by rememberSaveable { mutableStateOf<ThemeSubPage?>(null) }
     var licenseDetailIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     val hasSubLayer = themeSubPage != null || licenseDetailIndex != null
@@ -105,6 +108,10 @@ fun CompassApp(
 
     fun closeOverlay() {
         if (overlayRoute == null || overlaySlide.isRunning) return
+        if (onCloseLicenses != null && overlayRoute == OverlayRoute.Licenses) {
+            onCloseLicenses()
+            return
+        }
         scope.launch {
             overlaySlide.animateTo(1f, spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
             overlayRoute = null
@@ -155,7 +162,9 @@ fun CompassApp(
         }
     }
 
-    PredictiveBackHandler(enabled = !hasSubLayer && overlayRoute != null) { progressFlow ->
+    PredictiveBackHandler(
+        enabled = !hasSubLayer && overlayRoute != null && onCloseLicenses == null,
+    ) { progressFlow ->
         try {
             progressFlow.collect { event -> overlaySlide.snapTo(event.progress.coerceIn(0f, 1f)) }
             overlaySlide.animateTo(1f, spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow))
