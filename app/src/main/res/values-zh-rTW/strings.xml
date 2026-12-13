@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">指南針</string>
+
+    <string name="direction_n">北</string>
+    <string name="direction_ne">東北</string>
+    <string name="direction_e">東</string>
+    <string name="direction_se">東南</string>
+    <string name="direction_s">南</string>
+    <string name="direction_sw">西南</string>
+    <string name="direction_w">西</string>
+    <string name="direction_nw">西北</string>
+
+    <string name="north_magnetic">磁北</string>
+    <string name="north_true_declination">真北 %1$s</string>
+    <string name="magnetic_interference">磁場異常</string>
+    <string name="calibrate">需要校準</string>
+    <string name="locating">定位中…</string>
+    <string name="location_needed">需要定位權限</string>
+    <string name="no_compass_sensor">無指南針感測器</string>
+
+    <string name="a11y_heading_format">方位角 %1$d 度，%2$s</string>
+    <string name="open_settings">開啟設定</string>
+
+    <string name="settings_title">設定</string>
+    <string name="back">返回</string>
+    <string name="true_north">真北</string>
+    <string name="true_north_on">已修正 %1$s</string>
+    <string name="true_north_off">僅顯示磁北</string>
+    <string name="settings_appearance">外觀</string>
+    <string name="settings_sensor">感測器</string>
+    <string name="manual_calibration">校準指南針</string>
+    <string name="calibration_summary">轉動並翻轉</string>
+    <string name="calibration_needed">指南針需要校準</string>
+    <string name="calibration_title">校準指南針</string>
+    <string name="calibration_instruction">緩慢轉動並翻轉手錶，讓手錶朝向各個方向。</string>
+    <string name="calibration_flip_hint">請繼續轉動</string>
+    <string name="calibration_start">開始校準</string>
+    <string name="calibration_recalibrate">重新校準</string>
+    <string name="calibration_start_hint">點選下方開始</string>
+    <string name="calibration_recalibrate_hint">點選開始</string>
+    <string name="calibration_calibrated">已校準</string>
+    <string name="calibration_sampling">取樣中 %1$d%%</string>
+    <string name="calibration_ready">資料已足夠</string>
+    <string name="calibration_cancel">取消</string>
+    <string name="calibration_failed">校準失敗，請重試</string>
+    <string name="calibration_clear">清除校準資料</string>
+    <string name="calibration_progress">已轉動 %1$d° / %2$d°</string>
+    <string name="calibration_finished">校準完成</string>
+    <string name="calibration_done">完成</string>
+    <string name="field_strength">磁場 %1$s µT</string>
+    <string name="field_interference">附近有磁性干擾（%1$s µT）</string>
+    <string name="field_unknown">磁場 —</string>
+
+    <string name="level_indicator">水平儀</string>
+    <string name="level_indicator_summary">水平時亮起</string>
+    <string name="immersive_mode">沉浸模式</string>
+    <string name="immersive_mode_summary">錶盤鋪滿螢幕</string>
+    <string name="altitude_gps">GPS 海拔校準</string>
+    <string name="altitude_gps_summary">使用位置資訊取得高度以修正基準值</string>
+    <string name="altitude_display">海拔 %1$s</string>
+    <string name="tilt_display">傾角 %1$d°</string>
+    <string name="altitude_unit">海拔單位</string>
+    <string name="altitude_unit_meters">米（m）</string>
+    <string name="altitude_unit_feet">英尺（ft）</string>
+    <string name="disconnect_charger">請拔除充電器</string>
+    <string name="calibration_charger_warning">請先拔除充電器再進行校準</string>
+    <string name="about_section">關於</string>
+    <string name="open_source_licenses">開放原始碼授權</string>
+    <string name="licenses_loading">載入中…</string>
+    <string name="no_license_text">此授權未提供本文</string>
+    <string name="magnetic_baseline">磁場基準值</string>
+    <string name="baseline_current">目前 %1$s µT</string>
+    <string name="baseline_summary_set">%1$s µT · 警告 %2$s µT</string>
+    <string name="baseline_summary_default">未取樣 · 預設警告 %1$s µT</string>
+    <string name="baseline_sample">開始取樣</string>
+    <string name="baseline_sampling">取樣中 %1$d%%</string>
+    <string name="baseline_reset">還原預設值</string>
+    <string name="baseline_charging_hint">請先拔除充電器再取樣</string>
+    <string name="baseline_multiplier">警告倍數</string>
+    <string name="baseline_hint">遠離磁鐵與金屬，靜置約 5 秒</string>
+    <string name="settings_theme_color">主題色彩</string>
+    <string name="theme_color_title">主題色彩</string>
+    <string name="theme_follow_system">跟隨系統</string>
+    <string name="theme_follow_system_on">使用系統調色盤</string>
+    <string name="theme_follow_system_off">使用自選顏色</string>
+    <string name="theme_custom_summary">%1$s · %2$s</string>
+    <string name="theme_palette_style">調色盤風格</string>
+    <string name="theme_color_spec">色彩規格</string>
+    <string name="theme_swatches">強調色</string>
+    <string name="palette_tonal_spot" translatable="false">Tonal Spot</string>
+    <string name="palette_neutral" translatable="false">Neutral</string>
+    <string name="palette_vibrant" translatable="false">Vibrant</string>
+    <string name="palette_expressive" translatable="false">Expressive</string>
+    <string name="palette_rainbow" translatable="false">Rainbow</string>
+    <string name="palette_fruit_salad" translatable="false">Fruit Salad</string>
+    <string name="palette_monochrome" translatable="false">Monochrome</string>
+    <string name="palette_fidelity" translatable="false">Fidelity</string>
+    <string name="palette_content" translatable="false">Content</string>
+    <string name="spec_2021">Material 3（2021）</string>
+    <string name="spec_2025">M3 Expressive（2025）</string>
+</resources>
