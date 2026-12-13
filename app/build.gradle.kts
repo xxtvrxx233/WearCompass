@@ -38,8 +38,8 @@ android {
         applicationId = "io.github.xxtvrxx233.wearcompass"
         minSdk = 30
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = libs.versions.appVersionCode.get().toInt()
+        versionName = libs.versions.appVersionName.get()
 
         ndk {
             abiFilters += "armeabi-v7a"
