@@ -90,6 +90,8 @@ class CompassController(
     val altitudeUseGpsCalibration = mutableStateOf(preferences.getBoolean(KEY_ALTITUDE_GPS, false))
 
     private var fieldAbnormalSinceNanos = 0L
+    private var activityStarted = false
+    private var sensorUpdatesEnabled = false
     private var lastPressureHpa = Float.NaN
     val hint = mutableStateOf(CompassHint.NONE)
 
@@ -107,6 +109,7 @@ class CompassController(
     }
 
     fun start() {
+        activityStarted = true
         sensorAvailable.value = engine.hasDirectionSensor
         demoHeading?.let { demo ->
             hasHeading = true
@@ -114,7 +117,7 @@ class CompassController(
             displayedAzimuth.floatValue = normalizeDegrees(demo)
             shownDegrees.intValue = ((normalizeDegrees(demo) + 0.5f).toInt()) % 360
         }
-        if (demoHeading == null && engine.hasDirectionSensor) engine.start(this)
+        if (sensorUpdatesEnabled) startSensors()
         context.registerReceiver(
             batteryReceiver,
             android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED),
@@ -125,10 +128,27 @@ class CompassController(
     }
 
     fun stop() {
+        activityStarted = false
         runCatching { context.unregisterReceiver(batteryReceiver) }
+        stopSensors()
+        handler.removeCallbacksAndMessages(null)
+    }
+
+    fun setSensorUpdatesEnabled(enabled: Boolean) {
+        if (sensorUpdatesEnabled == enabled) return
+        sensorUpdatesEnabled = enabled
+        if (!activityStarted) return
+        if (enabled) startSensors() else stopSensors()
+    }
+
+    private fun startSensors() {
+        sensorAvailable.value = engine.hasDirectionSensor
+        if (demoHeading == null && engine.hasDirectionSensor) engine.start(this)
+    }
+
+    private fun stopSensors() {
         engine.stop()
         hasHeading = false
-        handler.removeCallbacksAndMessages(null)
     }
 
     override fun onHeading(sample: HeadingSample) {

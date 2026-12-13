@@ -84,6 +84,13 @@ fun CompassApp(
     var themeSubPage by rememberSaveable { mutableStateOf<ThemeSubPage?>(null) }
     var licenseDetailIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     val hasSubLayer = themeSubPage != null || licenseDetailIndex != null
+    val shouldCollectSensors = pagerState.currentPage == TAB_COMPASS ||
+        overlayRoute == OverlayRoute.Calibration ||
+        overlayRoute == OverlayRoute.MagneticBaseline
+
+    LaunchedEffect(controller, shouldCollectSensors) {
+        controller.setSensorUpdatesEnabled(shouldCollectSensors)
+    }
 
     val overlaySlide = remember { Animatable(0f) }
     val subSlide = remember { Animatable(0f) }
