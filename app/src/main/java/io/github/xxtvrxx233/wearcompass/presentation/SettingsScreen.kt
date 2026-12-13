@@ -1,5 +1,11 @@
 package io.github.xxtvrxx233.wearcompass.presentation
 
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -10,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Info
@@ -22,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,6 +73,7 @@ fun SettingsScreen(
     val hint = controller.hint.value
 
     val transformationSpec = rememberTransformationSpec()
+    val context = LocalContext.current
 
     val trueNorthSummary = when {
         !useTrueNorth -> stringResource(R.string.true_north_off)
@@ -265,8 +274,61 @@ fun SettingsScreen(
                         transformation = SurfaceTransformation(transformationSpec),
                     )
                 }
+                item {
+                    FilledTonalButton(
+                        onClick = {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse("https://github.com/xxtvrxx233/WearCompass"),
+                            ).addCategory(Intent.CATEGORY_BROWSABLE)
+                            try {
+                                val handlers = context.packageManager.queryIntentActivities(intent, 0)
+                                val localHandlers = handlers.filterNot {
+                                    it.activityInfo.packageName == WEAR_OS_PACKAGE_NAME
+                                }
+                                when (localHandlers.size) {
+                                    0 -> Toast.makeText(
+                                        context,
+                                        R.string.browser_unavailable,
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+
+                                    1 -> {
+                                        val activity = localHandlers.single().activityInfo
+                                        intent.component = ComponentName(activity.packageName, activity.name)
+                                        context.startActivity(intent)
+                                    }
+
+                                    else -> {
+                                        val excluded = handlers.filter {
+                                            it.activityInfo.packageName == WEAR_OS_PACKAGE_NAME
+                                        }.map {
+                                            ComponentName(it.activityInfo.packageName, it.activityInfo.name)
+                                        }.toTypedArray()
+                                        val chooser = Intent.createChooser(intent, null).apply {
+                                            putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, excluded)
+                                        }
+                                        context.startActivity(chooser)
+                                    }
+                                }
+                            } catch (_: ActivityNotFoundException) {
+                                Toast.makeText(
+                                    context,
+                                    R.string.browser_unavailable,
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                            }
+                        },
+                        label = { Text(stringResource(R.string.project_homepage)) },
+                        icon = { Icon(Icons.Rounded.Language, contentDescription = null) },
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        transformation = SurfaceTransformation(transformationSpec),
+                    )
+                }
             }
         }
 }
+
+private const val WEAR_OS_PACKAGE_NAME = "com.google.android.wearable.app"
 
 internal val ListExtraBottomPadding = 32.dp

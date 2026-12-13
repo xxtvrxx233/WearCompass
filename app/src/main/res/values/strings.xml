@@ -67,6 +67,8 @@
     <string name="calibration_charger_warning">Disconnect the charger before calibrating</string>
     <string name="about_section">About</string>
     <string name="open_source_licenses">Open source licenses</string>
+    <string name="project_homepage">Project homepage</string>
+    <string name="browser_unavailable">No browser is available on this watch</string>
     <string name="licenses_loading">Loading…</string>
     <string name="no_license_text">No license text provided</string>
     <string name="magnetic_baseline">Magnetic baseline</string>

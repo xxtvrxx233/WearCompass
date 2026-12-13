@@ -67,6 +67,8 @@
     <string name="calibration_charger_warning">请断开充电器后再校准</string>
     <string name="about_section">关于</string>
     <string name="open_source_licenses">开放源代码许可</string>
+    <string name="project_homepage">项目主页</string>
+    <string name="browser_unavailable">手表上没有可用的浏览器</string>
     <string name="licenses_loading">加载中…</string>
     <string name="no_license_text">该许可证未提供正文</string>
     <string name="magnetic_baseline">磁场基线</string>

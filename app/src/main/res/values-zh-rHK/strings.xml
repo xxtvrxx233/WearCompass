@@ -67,6 +67,8 @@
     <string name="calibration_charger_warning">請先拔掉充電器再進行校準</string>
     <string name="about_section">關於</string>
     <string name="open_source_licenses">開放原始碼授權</string>
+    <string name="project_homepage">專案主頁</string>
+    <string name="browser_unavailable">手錶上沒有可用的瀏覽器</string>
     <string name="licenses_loading">載入中…</string>
     <string name="no_license_text">此授權未提供內文</string>
     <string name="magnetic_baseline">磁場基準值</string>
